@@ -1,13 +1,13 @@
 /**
- * TokShell — Embeddable Vertical Video Feed
+ * KeepUp — Embeddable Vertical Video Feed
  * Copyright (c) 2026 Molehole Inc. / Run Atlas
  *
  * The core engine. Framework-agnostic. Works as a Web Component.
- * <tok-shell feed="/api/videos" theme="dark"></tok-shell>
+ * <keep-up feed="/api/videos" theme="dark"></keep-up>
  */
 
 // ─── Types ───
-export interface TokVideo {
+export interface KeepUpVideo {
   id: string
   src: string
   poster?: string
@@ -27,9 +27,9 @@ export interface TokVideo {
   sourceUrl?: string
 }
 
-export interface TokShellConfig {
+export interface KeepUpConfig {
   // Content
-  videos?: TokVideo[]
+  videos?: KeepUpVideo[]
   feedUrl?: string
   feedAdapter?: 'json' | 'tiktok' | 'instagram' | 'youtube' | 'rss'
 
@@ -70,12 +70,12 @@ export interface TokShellConfig {
   maxVideos?: number
 
   // Callbacks
-  onVideoChange?: (video: TokVideo, index: number) => void
-  onLike?: (video: TokVideo) => void
-  onBookmark?: (video: TokVideo) => void
-  onShare?: (video: TokVideo, method: string) => void
-  onComment?: (video: TokVideo, text: string) => void
-  onVideoEnd?: (video: TokVideo) => void
+  onVideoChange?: (video: KeepUpVideo, index: number) => void
+  onLike?: (video: KeepUpVideo) => void
+  onBookmark?: (video: KeepUpVideo) => void
+  onShare?: (video: KeepUpVideo, method: string) => void
+  onComment?: (video: KeepUpVideo, text: string) => void
+  onVideoEnd?: (video: KeepUpVideo) => void
   onError?: (error: Error) => void
 
   // Branding
@@ -85,7 +85,7 @@ export interface TokShellConfig {
 }
 
 // ─── Default Config ───
-const DEFAULTS: TokShellConfig = {
+const DEFAULTS: KeepUpConfig = {
   theme: 'dark',
   accentColor: '#ff2d55',
   borderRadius: 16,
@@ -134,24 +134,24 @@ function fmtNum(n: number): string {
   return n.toString()
 }
 
-function mergeConfig(user: Partial<TokShellConfig>): TokShellConfig {
+function mergeConfig(user: Partial<KeepUpConfig>): KeepUpConfig {
   return { ...DEFAULTS, ...user }
 }
 
 // ─── Core Engine ───
-export class TokShellEngine {
-  private config: TokShellConfig
+export class KeepUpEngine {
+  private config: KeepUpConfig
   private container: HTMLElement
   private shadow: ShadowRoot
   private feed!: HTMLElement
-  private videos: TokVideo[] = []
+  private videos: KeepUpVideo[] = []
   private currentIndex = 0
   private userInteracted = false
   private observer!: IntersectionObserver
   private likedSet = new Set<string>()
   private bookmarkedSet = new Set<string>()
 
-  constructor(container: HTMLElement, config: Partial<TokShellConfig> = {}) {
+  constructor(container: HTMLElement, config: Partial<KeepUpConfig> = {}) {
     this.config = mergeConfig(config)
     this.container = container
     this.shadow = container.attachShadow({ mode: 'open' })
@@ -179,13 +179,13 @@ export class TokShellEngine {
     }
   }
 
-  setVideos(videos: TokVideo[]): void {
+  setVideos(videos: KeepUpVideo[]): void {
     this.videos = videos
     this.render()
     this.setupObserver()
   }
 
-  appendVideos(videos: TokVideo[]): void {
+  appendVideos(videos: KeepUpVideo[]): void {
     this.videos.push(...videos)
     videos.forEach((v, i) => this.renderCard(v, this.videos.length - videos.length + i))
     this.observeNewCards()
@@ -195,24 +195,24 @@ export class TokShellEngine {
     const c = this.config
     this.shadow.innerHTML = `
       <style>${this.getStyles()}</style>
-      <div class="tokshell-root tokshell-theme-${c.theme}">
+      <div class="keepup-root keepup-theme-${c.theme}">
         ${c.backgroundEffect !== 'none' ? this.renderBackground() : ''}
-        <div class="tokshell-trough">
-          ${c.progressBar ? '<div class="tokshell-progress"><div class="tokshell-progress-fill"></div></div>' : ''}
-          <div class="tokshell-feed"></div>
-          ${c.poweredBy ? '<div class="tokshell-powered">Powered by TokShell</div>' : ''}
+        <div class="keepup-trough">
+          ${c.progressBar ? '<div class="keepup-progress"><div class="keepup-progress-fill"></div></div>' : ''}
+          <div class="keepup-feed"></div>
+          ${c.poweredBy ? '<div class="keepup-powered">Powered by KeepUp</div>' : ''}
         </div>
       </div>
     `
 
-    this.feed = this.shadow.querySelector('.tokshell-feed')!
+    this.feed = this.shadow.querySelector('.keepup-feed')!
     this.videos.forEach((v, i) => this.renderCard(v, i))
   }
 
-  private renderCard(video: TokVideo, index: number): void {
+  private renderCard(video: KeepUpVideo, index: number): void {
     const c = this.config
     const card = document.createElement('div')
-    card.className = 'tokshell-card'
+    card.className = 'keepup-card'
     card.dataset.index = String(index)
 
     card.innerHTML = `
@@ -224,38 +224,38 @@ export class TokShellEngine {
         playsinline
         preload="auto"
       ></video>
-      <div class="tokshell-play-indicator">${ICONS.play}</div>
-      <div class="tokshell-overlay">
+      <div class="keepup-play-indicator">${ICONS.play}</div>
+      <div class="keepup-overlay">
         ${c.categoryBadge && video.category ? `
-          <div class="tokshell-badge" style="background:${video.categoryColor || c.accentColor}">${video.category}</div>
+          <div class="keepup-badge" style="background:${video.categoryColor || c.accentColor}">${video.category}</div>
         ` : ''}
-        <div class="tokshell-info">
-          ${c.creatorInfo && video.creator ? `<div class="tokshell-creator">${video.creator}</div>` : ''}
-          ${video.caption ? `<div class="tokshell-caption">${video.caption}</div>` : ''}
+        <div class="keepup-info">
+          ${c.creatorInfo && video.creator ? `<div class="keepup-creator">${video.creator}</div>` : ''}
+          ${video.caption ? `<div class="keepup-caption">${video.caption}</div>` : ''}
         </div>
-        <div class="tokshell-actions">
+        <div class="keepup-actions">
           ${c.likeButton ? `
-            <button class="tokshell-action tokshell-like" data-index="${index}">
-              <div class="tokshell-action-icon">${ICONS.heartOutline}</div>
-              <span class="tokshell-count">${fmtNum(video.likes || 0)}</span>
+            <button class="keepup-action keepup-like" data-index="${index}">
+              <div class="keepup-action-icon">${ICONS.heartOutline}</div>
+              <span class="keepup-count">${fmtNum(video.likes || 0)}</span>
             </button>
           ` : ''}
           ${c.commentButton ? `
-            <button class="tokshell-action tokshell-comment-btn" data-index="${index}">
-              <div class="tokshell-action-icon">${ICONS.comment}</div>
-              <span class="tokshell-count">${fmtNum(video.comments || 0)}</span>
+            <button class="keepup-action keepup-comment-btn" data-index="${index}">
+              <div class="keepup-action-icon">${ICONS.comment}</div>
+              <span class="keepup-count">${fmtNum(video.comments || 0)}</span>
             </button>
           ` : ''}
           ${c.bookmarkButton ? `
-            <button class="tokshell-action tokshell-bookmark" data-index="${index}">
-              <div class="tokshell-action-icon">${ICONS.bookmarkOutline}</div>
-              <span class="tokshell-count">${fmtNum(video.bookmarks || 0)}</span>
+            <button class="keepup-action keepup-bookmark" data-index="${index}">
+              <div class="keepup-action-icon">${ICONS.bookmarkOutline}</div>
+              <span class="keepup-count">${fmtNum(video.bookmarks || 0)}</span>
             </button>
           ` : ''}
           ${c.shareButton ? `
-            <button class="tokshell-action tokshell-share" data-index="${index}">
-              <div class="tokshell-action-icon">${ICONS.share}</div>
-              <span class="tokshell-count">${fmtNum(video.shares || 0)}</span>
+            <button class="keepup-action keepup-share" data-index="${index}">
+              <div class="keepup-action-icon">${ICONS.share}</div>
+              <span class="keepup-count">${fmtNum(video.shares || 0)}</span>
             </button>
           ` : ''}
         </div>
@@ -267,7 +267,7 @@ export class TokShellEngine {
 
   private renderBackground(): string {
     if (this.config.backgroundEffect === 'honeycomb') {
-      return `<div class="tokshell-bg-honeycomb"></div>`
+      return `<div class="keepup-bg-honeycomb"></div>`
     }
     return ''
   }
@@ -292,17 +292,17 @@ export class TokShellEngine {
       })
     }, { threshold: 0.6, root: this.feed })
 
-    this.shadow.querySelectorAll('.tokshell-card').forEach(card => this.observer.observe(card))
+    this.shadow.querySelectorAll('.keepup-card').forEach(card => this.observer.observe(card))
   }
 
   private observeNewCards(): void {
-    const cards = this.shadow.querySelectorAll('.tokshell-card')
+    const cards = this.shadow.querySelectorAll('.keepup-card')
     const lastCards = Array.from(cards).slice(-10)
     lastCards.forEach(card => this.observer.observe(card))
   }
 
   private updateProgress(): void {
-    const fill = this.shadow.querySelector('.tokshell-progress-fill') as HTMLElement
+    const fill = this.shadow.querySelector('.keepup-progress-fill') as HTMLElement
     if (fill) {
       fill.style.width = `${((this.currentIndex + 1) / this.videos.length) * 100}%`
     }
@@ -312,16 +312,16 @@ export class TokShellEngine {
     // Tap to play/pause + unmute
     this.feed.addEventListener('click', (e) => {
       const target = e.target as HTMLElement
-      if (target.closest('.tokshell-action')) return
+      if (target.closest('.keepup-action')) return
 
-      const card = target.closest('.tokshell-card') as HTMLElement
+      const card = target.closest('.keepup-card') as HTMLElement
       if (!card) return
 
       this.userInteracted = true
       const video = card.querySelector('video') as HTMLVideoElement
       video.muted = false
 
-      const indicator = card.querySelector('.tokshell-play-indicator') as HTMLElement
+      const indicator = card.querySelector('.keepup-play-indicator') as HTMLElement
       if (video.paused) {
         video.play()
         if (indicator) indicator.innerHTML = ICONS.play
@@ -340,7 +340,7 @@ export class TokShellEngine {
 
     // Like
     this.shadow.addEventListener('click', (e) => {
-      const btn = (e.target as HTMLElement).closest('.tokshell-like') as HTMLElement
+      const btn = (e.target as HTMLElement).closest('.keepup-like') as HTMLElement
       if (!btn) return
       e.stopPropagation()
       const idx = parseInt(btn.dataset.index || '0')
@@ -351,14 +351,14 @@ export class TokShellEngine {
       else this.likedSet.add(video.id)
 
       btn.classList.toggle('active', !isLiked)
-      btn.querySelector('.tokshell-action-icon')!.innerHTML = !isLiked ? ICONS.heart : ICONS.heartOutline
-      btn.querySelector('.tokshell-count')!.textContent = fmtNum((video.likes || 0) + (!isLiked ? 1 : 0))
+      btn.querySelector('.keepup-action-icon')!.innerHTML = !isLiked ? ICONS.heart : ICONS.heartOutline
+      btn.querySelector('.keepup-count')!.textContent = fmtNum((video.likes || 0) + (!isLiked ? 1 : 0))
       this.config.onLike?.(video)
     })
 
     // Bookmark
     this.shadow.addEventListener('click', (e) => {
-      const btn = (e.target as HTMLElement).closest('.tokshell-bookmark') as HTMLElement
+      const btn = (e.target as HTMLElement).closest('.keepup-bookmark') as HTMLElement
       if (!btn) return
       e.stopPropagation()
       const idx = parseInt(btn.dataset.index || '0')
@@ -369,14 +369,14 @@ export class TokShellEngine {
       else this.bookmarkedSet.add(video.id)
 
       btn.classList.toggle('active', !isBookmarked)
-      btn.querySelector('.tokshell-action-icon')!.innerHTML = !isBookmarked ? ICONS.bookmark : ICONS.bookmarkOutline
-      btn.querySelector('.tokshell-count')!.textContent = fmtNum((video.bookmarks || 0) + (!isBookmarked ? 1 : 0))
+      btn.querySelector('.keepup-action-icon')!.innerHTML = !isBookmarked ? ICONS.bookmark : ICONS.bookmarkOutline
+      btn.querySelector('.keepup-count')!.textContent = fmtNum((video.bookmarks || 0) + (!isBookmarked ? 1 : 0))
       this.config.onBookmark?.(video)
     })
 
     // Share
     this.shadow.addEventListener('click', (e) => {
-      const btn = (e.target as HTMLElement).closest('.tokshell-share') as HTMLElement
+      const btn = (e.target as HTMLElement).closest('.keepup-share') as HTMLElement
       if (!btn) return
       e.stopPropagation()
       const video = this.videos[this.currentIndex]
@@ -389,7 +389,7 @@ export class TokShellEngine {
     // Keyboard
     if (this.config.keyboardNav) {
       document.addEventListener('keydown', (e) => {
-        const cards = this.shadow.querySelectorAll('.tokshell-card')
+        const cards = this.shadow.querySelectorAll('.keepup-card')
         if (e.key === 'ArrowDown' || e.key === 'j') {
           e.preventDefault()
           const next = Math.min(this.currentIndex + 1, cards.length - 1)
@@ -409,20 +409,20 @@ export class TokShellEngine {
     document.addEventListener('click', () => {
       if (!this.userInteracted) {
         this.userInteracted = true
-        const video = this.shadow.querySelectorAll('.tokshell-card')[this.currentIndex]?.querySelector('video') as HTMLVideoElement
+        const video = this.shadow.querySelectorAll('.keepup-card')[this.currentIndex]?.querySelector('video') as HTMLVideoElement
         if (video) video.muted = false
       }
     }, { once: true })
   }
 
   // Public API
-  getCurrentVideo(): TokVideo { return this.videos[this.currentIndex] }
+  getCurrentVideo(): KeepUpVideo { return this.videos[this.currentIndex] }
   getCurrentIndex(): number { return this.currentIndex }
-  getBookmarks(): TokVideo[] { return this.videos.filter(v => this.bookmarkedSet.has(v.id)) }
-  getLikes(): TokVideo[] { return this.videos.filter(v => this.likedSet.has(v.id)) }
+  getBookmarks(): KeepUpVideo[] { return this.videos.filter(v => this.bookmarkedSet.has(v.id)) }
+  getLikes(): KeepUpVideo[] { return this.videos.filter(v => this.likedSet.has(v.id)) }
 
   goTo(index: number): void {
-    const cards = this.shadow.querySelectorAll('.tokshell-card')
+    const cards = this.shadow.querySelectorAll('.keepup-card')
     if (cards[index]) cards[index].scrollIntoView({ behavior: 'smooth' })
   }
 
@@ -442,30 +442,30 @@ export class TokShellEngine {
       :host { display:block; width:${typeof c.width === 'number' ? c.width + 'px' : c.width}; height:${typeof c.height === 'number' ? c.height + 'px' : c.height}; }
       * { margin:0; padding:0; box-sizing:border-box; }
 
-      .tokshell-root {
+      .keepup-root {
         width:100%; height:100%; position:relative; overflow:hidden;
         font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
         border-radius:${c.borderRadius}px;
       }
-      .tokshell-theme-dark .tokshell-root, .tokshell-theme-dark { background:#000; color:#fff; }
-      .tokshell-theme-light .tokshell-root, .tokshell-theme-light { background:#fff; color:#000; }
-      .tokshell-theme-glass .tokshell-root, .tokshell-theme-glass { background:rgba(0,0,0,0.5); backdrop-filter:blur(20px); color:#fff; }
+      .keepup-theme-dark .keepup-root, .keepup-theme-dark { background:#000; color:#fff; }
+      .keepup-theme-light .keepup-root, .keepup-theme-light { background:#fff; color:#000; }
+      .keepup-theme-glass .keepup-root, .keepup-theme-glass { background:rgba(0,0,0,0.5); backdrop-filter:blur(20px); color:#fff; }
 
-      .tokshell-trough { position:relative; width:100%; height:100%; display:flex; flex-direction:column; z-index:1; }
+      .keepup-trough { position:relative; width:100%; height:100%; display:flex; flex-direction:column; z-index:1; }
 
-      .tokshell-feed {
+      .keepup-feed {
         flex:1; overflow-y:scroll; scroll-snap-type:y mandatory;
         -webkit-overflow-scrolling:touch; scrollbar-width:none;
       }
-      .tokshell-feed::-webkit-scrollbar { display:none; }
+      .keepup-feed::-webkit-scrollbar { display:none; }
 
-      .tokshell-card {
+      .keepup-card {
         height:100%; min-height:100%; scroll-snap-align:start;
         position:relative; background:#000; overflow:hidden;
       }
-      .tokshell-card video { width:100%; height:100%; object-fit:cover; display:block; }
+      .keepup-card video { width:100%; height:100%; object-fit:cover; display:block; }
 
-      .tokshell-play-indicator {
+      .keepup-play-indicator {
         position:absolute; top:50%; left:50%;
         transform:translate(-50%,-50%) scale(0);
         width:56px; height:56px; border-radius:50%;
@@ -474,17 +474,17 @@ export class TokShellEngine {
         pointer-events:none; opacity:0;
         transition:transform 0.15s ease, opacity 0.3s ease;
       }
-      .tokshell-play-indicator.flash { transform:translate(-50%,-50%) scale(1); opacity:1; }
-      .tokshell-play-indicator svg { width:24px; height:24px; fill:#fff; }
+      .keepup-play-indicator.flash { transform:translate(-50%,-50%) scale(1); opacity:1; }
+      .keepup-play-indicator svg { width:24px; height:24px; fill:#fff; }
 
-      .tokshell-overlay {
+      .keepup-overlay {
         position:absolute; inset:0;
         display:flex; flex-direction:column; justify-content:flex-end;
         background:linear-gradient(transparent 45%, rgba(0,0,0,0.85) 100%);
         pointer-events:none;
       }
 
-      .tokshell-badge {
+      .keepup-badge {
         position:absolute; top:12px; left:10px;
         padding:3px 10px; border-radius:4px;
         font-size:9px; font-weight:700; color:#fff;
@@ -492,38 +492,38 @@ export class TokShellEngine {
         pointer-events:auto;
       }
 
-      .tokshell-info { padding:0 50px 16px 12px; }
-      .tokshell-creator { font-size:13px; font-weight:700; margin-bottom:3px; text-shadow:0 1px 3px rgba(0,0,0,0.6); }
-      .tokshell-caption { font-size:12px; color:#ccc; line-height:1.35; text-shadow:0 1px 3px rgba(0,0,0,0.6); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+      .keepup-info { padding:0 50px 16px 12px; }
+      .keepup-creator { font-size:13px; font-weight:700; margin-bottom:3px; text-shadow:0 1px 3px rgba(0,0,0,0.6); }
+      .keepup-caption { font-size:12px; color:#ccc; line-height:1.35; text-shadow:0 1px 3px rgba(0,0,0,0.6); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 
-      .tokshell-actions {
+      .keepup-actions {
         position:absolute; right:8px; bottom:70px;
         display:flex; flex-direction:column; gap:14px;
         pointer-events:auto; z-index:5;
       }
-      .tokshell-action {
+      .keepup-action {
         display:flex; flex-direction:column; align-items:center; gap:2px;
         background:none; border:none; color:#fff; cursor:pointer; padding:0;
       }
-      .tokshell-action-icon {
+      .keepup-action-icon {
         width:38px; height:38px; border-radius:50%;
         background:rgba(255,255,255,0.08); backdrop-filter:blur(6px);
         display:flex; align-items:center; justify-content:center;
         transition:all 0.2s;
       }
-      .tokshell-action-icon svg { width:18px; height:18px; fill:#fff; transition:fill 0.2s; }
-      .tokshell-action-icon:hover { background:rgba(255,255,255,0.15); transform:scale(1.08); }
-      .tokshell-count { font-size:9px; font-weight:600; opacity:0.85; }
+      .keepup-action-icon svg { width:18px; height:18px; fill:#fff; transition:fill 0.2s; }
+      .keepup-action-icon:hover { background:rgba(255,255,255,0.15); transform:scale(1.08); }
+      .keepup-count { font-size:9px; font-weight:600; opacity:0.85; }
 
-      .tokshell-like.active .tokshell-action-icon { background:rgba(255,45,85,0.25); }
-      .tokshell-like.active .tokshell-action-icon svg { fill:${accent}; }
-      .tokshell-bookmark.active .tokshell-action-icon { background:rgba(255,200,50,0.2); }
-      .tokshell-bookmark.active .tokshell-action-icon svg { fill:#ffc832; }
+      .keepup-like.active .keepup-action-icon { background:rgba(255,45,85,0.25); }
+      .keepup-like.active .keepup-action-icon svg { fill:${accent}; }
+      .keepup-bookmark.active .keepup-action-icon { background:rgba(255,200,50,0.2); }
+      .keepup-bookmark.active .keepup-action-icon svg { fill:#ffc832; }
 
-      .tokshell-progress { position:absolute; top:0; left:0; right:0; height:2px; z-index:10; pointer-events:none; }
-      .tokshell-progress-fill { height:100%; background:${accent}; transition:width 0.3s; width:0; }
+      .keepup-progress { position:absolute; top:0; left:0; right:0; height:2px; z-index:10; pointer-events:none; }
+      .keepup-progress-fill { height:100%; background:${accent}; transition:width 0.3s; width:0; }
 
-      .tokshell-powered {
+      .keepup-powered {
         position:absolute; bottom:4px; left:50%; transform:translateX(-50%);
         font-size:8px; color:rgba(255,255,255,0.15);
         letter-spacing:1px; text-transform:uppercase; z-index:10;
@@ -534,15 +534,15 @@ export class TokShellEngine {
 
 
 // ─── Web Component Registration ───
-export class TokShellElement extends HTMLElement {
-  private engine?: TokShellEngine
+export class KeepUpElement extends HTMLElement {
+  private engine?: KeepUpEngine
 
   static get observedAttributes() {
     return ['feed', 'theme', 'accent', 'width', 'height', 'position']
   }
 
   connectedCallback() {
-    const config: Partial<TokShellConfig> = {
+    const config: Partial<KeepUpConfig> = {
       feedUrl: this.getAttribute('feed') || undefined,
       theme: (this.getAttribute('theme') as any) || 'dark',
       accentColor: this.getAttribute('accent') || undefined,
@@ -559,7 +559,7 @@ export class TokShellElement extends HTMLElement {
       } catch (e) { /* ignore */ }
     }
 
-    this.engine = new TokShellEngine(this, config)
+    this.engine = new KeepUpEngine(this, config)
     this.engine.init()
   }
 
@@ -572,22 +572,22 @@ export class TokShellElement extends HTMLElement {
 }
 
 // Auto-register if not already defined
-if (typeof customElements !== 'undefined' && !customElements.get('tok-shell')) {
-  customElements.define('tok-shell', TokShellElement)
+if (typeof customElements !== 'undefined' && !customElements.get('keep-up')) {
+  customElements.define('keep-up', KeepUpElement)
 }
 
 // ─── Factory Function ───
-export function createTokShell(
+export function createKeepUp(
   element: string | HTMLElement,
-  config: Partial<TokShellConfig> = {}
-): TokShellEngine {
+  config: Partial<KeepUpConfig> = {}
+): KeepUpEngine {
   const container = typeof element === 'string' ? document.querySelector(element) as HTMLElement : element
-  if (!container) throw new Error(`TokShell: Element not found: ${element}`)
+  if (!container) throw new Error(`KeepUp: Element not found: ${element}`)
 
-  const engine = new TokShellEngine(container, config)
+  const engine = new KeepUpEngine(container, config)
   engine.init()
   return engine
 }
 
 // ─── Default Export ───
-export default { createTokShell, TokShellEngine, TokShellElement }
+export default { createKeepUp, KeepUpEngine, KeepUpElement }

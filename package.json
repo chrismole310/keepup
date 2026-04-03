@@ -1,16 +1,16 @@
 {
-  "name": "tokshell",
+  "name": "keepup-feed",
   "version": "0.1.0",
-  "description": "Embeddable TikTok-style vertical video feed for any website. One script tag. Full social UX. Aggregate TikTok, Instagram Reels, YouTube Shorts, or your own content into a beautiful scrollable feed overlay.",
-  "main": "dist/tokshell.cjs.js",
-  "module": "dist/tokshell.esm.js",
+  "description": "Embeddable vertical video feed for any website. One script tag. TikTok-style scroll UX with your own content, Instagram Reels, YouTube Shorts, or TikTok. Keep Up. Or get scrolled past.",
+  "main": "dist/keepup.cjs.js",
+  "module": "dist/keepup.esm.js",
   "types": "dist/index.d.ts",
-  "unpkg": "dist/tokshell.umd.js",
-  "jsdelivr": "dist/tokshell.umd.js",
+  "unpkg": "dist/keepup.umd.js",
+  "jsdelivr": "dist/keepup.umd.js",
   "exports": {
     ".": {
-      "import": "./dist/tokshell.esm.js",
-      "require": "./dist/tokshell.cjs.js",
+      "import": "./dist/keepup.esm.js",
+      "require": "./dist/keepup.cjs.js",
       "types": "./dist/index.d.ts"
     },
     "./react": {
@@ -21,12 +21,12 @@
       "import": "./dist/vue/index.js",
       "types": "./dist/vue/index.d.ts"
     },
-    "./css": "./dist/tokshell.css"
+    "./css": "./dist/keepup.css"
   },
   "files": [
     "dist",
     "README.md",
-    "LICENSE"
+    "LICENSE.md"
   ],
   "scripts": {
     "build": "rollup -c",
@@ -35,11 +35,12 @@
     "prepublishOnly": "npm run build"
   },
   "keywords": [
+    "keepup",
+    "vertical-video",
+    "video-feed",
     "tiktok",
     "reels",
     "shorts",
-    "vertical-video",
-    "video-feed",
     "social-media",
     "embed",
     "widget",
@@ -50,25 +51,30 @@
     "video-player",
     "content-feed",
     "overlay",
-    "shell",
-    "tokshell",
     "social-feed",
     "video-wall",
-    "infinite-scroll"
+    "infinite-scroll",
+    "autoplay",
+    "swipe",
+    "mobile-first"
   ],
   "author": {
     "name": "Run Atlas",
     "email": "atlas@run-atlas.com",
-    "url": "https://run-atlas.com"
+    "url": "https://keepup.video"
   },
   "license": "SEE LICENSE IN LICENSE.md",
   "repository": {
     "type": "git",
-    "url": "https://github.com/chrismole310/tokshell"
+    "url": "https://github.com/chrismole310/keepup"
   },
-  "homepage": "https://tokshell.com",
+  "homepage": "https://keepup.video",
   "bugs": {
-    "url": "https://github.com/chrismole310/tokshell/issues"
+    "url": "https://github.com/chrismole310/keepup/issues"
+  },
+  "funding": {
+    "type": "custom",
+    "url": "https://keepup.video/pro"
   },
   "engines": {
     "node": ">=16.0.0"
